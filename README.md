@@ -11,6 +11,35 @@ registra o que é diferente aqui.
 
 ---
 
+## No ar
+
+| | |
+| --- | --- |
+| Projeto Railway | `apreco-blog` (próprio, como o `bora-blog`) |
+| Serviço | `blog`, buildando de `PedroVasconcelos18/apreco-blog@main` |
+| Origem | `blog-production-da4c2c23.up.railway.app` |
+| Volume | `apreco-blog-dados` em `/data`, 5 GB |
+| Admin | usuário `apreco`, e-mail `contato@apreco.app` |
+
+Provisionado em 2026-12-18; `APRECO_PROVISIONAR`, `APRECO_ADMIN_*` e
+`APRECO_TITULO` já removidas, e o redeploy seguinte confirmou que o banco
+sobrevive (`idioma ja definido`, sem reinstalar).
+
+🔴 **O push não dispara deploy.** A CLI recusou conectar o repo sem `--branch`
+(`Unauthorized`) — o GitHub App do Railway não enxerga `apreco-blog`. Até
+liberar em *GitHub › Settings › Applications › Railway › Repository access*,
+deploy é manual:
+
+```bash
+cd ~/projects/apreco-blog && railway service redeploy --service blog --from-source --yes
+```
+
+⚠️ `railway volume add` cria o volume como `blog-volume` — o nome que o §2
+proíbe. Foi renomeado na hora (`railway volume update -v blog-volume -n
+apreco-blog-dados`); o rename por ID não funciona na CLI 5.26.
+
+---
+
 ## Topologia
 
 ```text
