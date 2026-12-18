@@ -30,6 +30,35 @@ function apreco_url_do_app(): string
 }
 
 /**
+ * A conta do leitor na barra: "Criar conta" sem login, nome + "Sair" com.
+ *
+ * Sem login vai para o CADASTRO, não para o login — quem já tem conta acha o
+ * "Acessar" na própria tela de cadastro. Some enquanto o cadastro estiver
+ * fechado (sem APRECO_RESEND_CHAVE o entrypoint não abre), para não oferecer
+ * uma porta que dá em "cadastro desativado".
+ *
+ * ⚠️ Depende de a página NÃO ser cacheada por usuário: hoje nada cacheia o HTML
+ * do blog (nem o Worker, nem a origem). Um cache de página na frente serviria a
+ * barra de um leitor para o outro.
+ */
+function apreco_conta_na_barra(): string
+{
+    if (is_user_logged_in()) {
+        return sprintf(
+            '<span class="apreco-conta"><span class="apreco-conta-nome">%s</span><a class="apreco-conta-sair" href="%s">Sair</a></span>',
+            esc_html(wp_get_current_user()->display_name),
+            esc_url(wp_logout_url(home_url('/')))
+        );
+    }
+
+    if (!get_option('users_can_register')) {
+        return '';
+    }
+
+    return sprintf('<a class="apreco-conta-criar" href="%s">Criar conta</a>', esc_url(wp_registration_url()));
+}
+
+/**
  * Tokens nas partes do tema.
  *
  * As partes são HTML estático (`parts/*.html`), e HTML estático não chama PHP.
@@ -45,6 +74,7 @@ add_filter('render_block', function ($html) {
     }
 
     return strtr($html, [
+        '{{CONTA}}' => str_contains($html, '{{CONTA}}') ? apreco_conta_na_barra() : '',
         '{{APP_URL}}' => apreco_url_do_app(),
         '{{BLOG_URL}}' => home_url('/'),
         '{{ANO}}' => wp_date('Y'),
