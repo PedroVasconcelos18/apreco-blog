@@ -261,6 +261,33 @@ add_filter('login_message', function (string $mensagem): string {
 add_filter('login_title', fn ($titulo) => 'Acesso — A.preço');
 
 /**
+ * No post: "Entrar" e "Criar conta", no lugar do "Você precisa fazer o login"
+ * do core — que só oferece o login, a quem ainda não tem conta.
+ *
+ * Só aparece com `comment_registration` ligado, ou seja, quando o entrypoint
+ * já abriu o cadastro (existe APRECO_RESEND_CHAVE). O login volta para o post
+ * pelo `redirect_to`. O cadastro NÃO leva `redirect_to`: no core ele pula a
+ * tela "confira seu e-mail", e o leitor cairia no post sem saber que precisa
+ * abrir o e-mail para definir a senha.
+ *
+ * A frase inteira é trocada, não recortada: o texto do core é traduzido e muda
+ * entre versões, e um `str_replace` quebraria calado numa atualização.
+ */
+add_filter('comment_form_defaults', function (array $padroes): array {
+    $post = (string) get_permalink();
+
+    $padroes['must_log_in'] = sprintf(
+        '<div class="must-log-in apreco-entrar"><p>Entre para comentar e curtir. É grátis e só pede um e-mail.</p>'
+            . '<p class="apreco-entrar-acoes"><a class="apreco-entrar-criar" href="%s">Criar conta</a>'
+            . '<a class="apreco-entrar-login" href="%s">Entrar</a></p></div>',
+        esc_url(wp_registration_url()),
+        esc_url(wp_login_url($post))
+    );
+
+    return $padroes;
+});
+
+/**
  * ─────────────────────────────────────────────────────────────────────────────
  * O leitor nunca vê o wp-admin.
  *
