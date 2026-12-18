@@ -136,11 +136,22 @@ verificador só passa no sitemap depois do primeiro post publicado.
 
 ### Contas de leitor
 
-Desligadas até existir `APRECO_RESEND_CHAVE` (API do Resend, não SMTP — §4.14).
-Com ela, o próximo boot abre cadastro e exige login para comentar.
-`APRECO_EMAIL_REMETENTE` precisa ser de domínio verificado no Resend
-(`apreco.app` hoje só envia pelo Email Routing da Cloudflare, que não serve aqui).
-O leitor nunca vê o wp-admin (§4.17, `mu-plugins/apreco-acesso.php`).
+**Ligadas desde 2026-12-18.** Comentar e curtir exigem conta; o post mostra a
+caixa "Entrar / Criar conta" (`mu-plugins/apreco-acesso.php`) no lugar do
+"Você precisa fazer o login" do core. O leitor nunca vê o wp-admin (§4.17).
+
+| | |
+| --- | --- |
+| Envio | API do Resend, não SMTP (§4.14) — `mu-plugins/apreco-email.php` |
+| Conta Resend | a da A.lab, domínio `apreco.app` verificado (região `sa-east-1`) |
+| Registros DNS | `resend._domainkey`, `send` (MX + TXT) e `rsend` na zona `apreco.app` da Cloudflare — o MX do apex continua sendo o Email Routing do `contato@` |
+| Chave | `APRECO_RESEND_CHAVE`: chave `apreco-blog`, só envio e só para `apreco.app` |
+| Remetente | `nao-responda@apreco.app` |
+
+Testado em produção: cadastro → e-mail entregue (`delivered@resend.dev`) com
+link no domínio público → senha definida → login cai em `/blog/`, sem barra de
+admin, e `/blog/wp/wp-admin/` digitado devolve para o blog. Cada cadastro
+também avisa `contato@apreco.app` ("Registro de novo usuário"), padrão do core.
 
 ---
 
